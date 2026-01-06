@@ -51,13 +51,8 @@ int main(int argc, char** argv) {
   }
   std::string filename = std::filesystem::path(FLAGS_image).filename().stem();
   std::string fileName_mask = filename + "_masks.png";
-  std::string fileName_mask_color = filename + "_masks_color.png";
   std::string fileName_overlayImage = filename + "_overlayImage.jpg";
-  // cv::imwrite(fileName_mask, mask);
-  cv::Mat outputMask = saveOutputMask(mask, imageSize, fileName_mask_color);
-  // cv::resize(rgbOfFlows, rgbOfFlows, imageSize);
-  // cv::imwrite(fileName_rgbOfFlows, rgbOfFlows);
-  overlay_image(image, outputMask, fileName_overlayImage, imageSize);
+  saveOutputMask(image, mask, imageSize, fileName_overlayImage);
   end = std::chrono::steady_clock::now();
   std::cout << "sec = " << (std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count()) / 1000000.0 <<std::endl;
   return 0;

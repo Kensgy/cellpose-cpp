@@ -37,16 +37,6 @@ class Cyto3 {
   void preprocessingEnd();
 };
 
-cv::Mat saveOutputMask(cv::Mat mask, cv::Size imageSize, std::string path);
-
-// 图像融合
-/*
- * @brief               Overlay the segmentation on the original image.
- * @param img           The original image.
- * @param segRGBimage   The segmentation RGB image.
- * @param overlay_image The output overlay image.
- * @param alpha         The transparency of the segmentation.
- */
-void overlay_image(cv::Mat& img, const cv::Mat& segRGBimage, const std::string& path, cv::Size imageSize, float alpha=0.5f); 
+void saveOutputMask(cv::Mat& img, const cv::Mat& mask, cv::Size imageSize, const std::string& path, float alpha=0.5f);
 
 #endif
