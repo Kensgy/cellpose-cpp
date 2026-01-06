@@ -293,7 +293,7 @@ void HSVtoRGB(float& fR, float& fG, float& fB, float& fH, float& fS, float& fV) 
   fB += fM;
 }
 
-void saveOutputMask(cv::Mat mask, cv::Size imageSize, std::string path){
+cv::Mat saveOutputMask(cv::Mat mask, cv::Size imageSize, std::string path){
   double minVal;
   double maxVal;
   cv::Point minLoc;
@@ -312,6 +312,43 @@ void saveOutputMask(cv::Mat mask, cv::Size imageSize, std::string path){
   }
   cv::resize(outputMask, outputMask, imageSize);
   cv::imwrite(path, outputMask);
+  return outputMask;
+}
+
+// 图像融合
+/*
+ * @brief               Overlay the segmentation on the original image.
+ * @param img           The original image.
+ * @param segRGBimage   The segmentation RGB image.
+ * @param overlay_image The output overlay image.
+ * @param alpha         The transparency of the segmentation.
+ */
+void overlay_image(cv::Mat& img, const cv::Mat& segRGBimage, const std::string& path, cv::Size imageSize, float alpha)
+{
+    if (img.empty() || segRGBimage.empty()) {
+        std::cerr << "[overlay_image] Error: input image is empty!" << std::endl;
+        return;
+    }
+    cv::resize(img, img, imageSize);
+    // 3. 转 float (0~1)
+    cv::Mat img_float, seg_float;
+    if (img.depth() != CV_32F)
+        img.convertTo(img_float, CV_32FC3, 1.0 / 255.0);
+    else
+        img.convertTo(img_float, CV_32FC3);
+
+    if (segRGBimage.depth() != CV_32F)
+        segRGBimage.convertTo(seg_float, CV_32FC3, 1.0 / 255.0);
+    else
+        segRGBimage.convertTo(seg_float, CV_32FC3);
+
+    // 4. 叠加
+    cv::Mat out_float = img_float * (1.0f - alpha) + seg_float * alpha;
+
+    // 5. 转回 8-bit 保存
+    cv::Mat out_uchar;
+    out_float.convertTo(out_uchar, CV_8UC3, 255.0);
+    cv::imwrite(path, out_uchar);
 }
 
 
